@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Garden Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="style.css?v=4" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🌱</div>
+      Garden<span>Planner</span>
+    </div>
+
+    <div class="header-sep"></div>
+
+    <button class="toolbar-btn" id="btn-add-bed">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="14" height="14" rx="2"/>
+        <line x1="10" y1="7" x2="10" y2="13"/><line x1="7" y1="10" x2="13" y2="10"/>
+      </svg>
+      Add Bed
+    </button>
+
+    <button class="toolbar-btn" id="btn-undo" title="Undo (Ctrl+Z)" disabled>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 8 A6 6 0 1 1 8 16" stroke-linecap="round"/>
+        <polyline points="4,4 4,8 8,8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Undo
+    </button>
+
+    <div class="header-sep"></div>
+
+    <!-- Tool group -->
+    <div class="tool-group">
+      <button class="toolbar-btn active" id="tool-place" title="Place plants (P)">
+        🌱 Place
+      </button>
+      <button class="toolbar-btn" id="tool-erase" title="Erase plants (E)">
+        🗑️ Erase
+      </button>
+      <button class="toolbar-btn" id="tool-select" title="Select (S)">
+        ↖ Select
+      </button>
+    </div>
+
+    <div class="header-right">
+      <span class="zoom-label" id="zoom-label">100%</span>
+      <input type="range" id="zoom-range" min="0.4" max="1.6" step="0.05" value="1" />
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────────── -->
+  <div id="main">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div id="sidebar-header">
+        <h2>Plant Library</h2>
+        <input id="search" type="text" placeholder="Search plants…" autocomplete="off" />
+      </div>
+
+      <!-- Category tabs -->
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-cat="all">All</button>
+        <button class="cat-tab" data-cat="fruiting">🍅 Fruiting</button>
+        <button class="cat-tab" data-cat="brassica">🥦 Brassica</button>
+        <button class="cat-tab" data-cat="greens">🥗 Greens</button>
+        <button class="cat-tab" data-cat="root">🥕 Root</button>
+        <button class="cat-tab" data-cat="allium">🧅 Alliums</button>
+        <button class="cat-tab" data-cat="herb">🌿 Herbs</button>
+      </div>
+
+      <div id="plant-list"></div>
+    </aside>
+
+    <!-- Canvas -->
+    <div id="canvas-wrap">
+      <div id="garden-canvas">
+        <div id="empty-state" class="empty-state">
+          <div class="big-icon">🌿</div>
+          <p>No beds yet — click <strong>Add Bed</strong> to get started.</p>
+          <p style="font-size:12px;opacity:.6">Each cell = 1 square foot</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Panel -->
+    <aside id="info-panel">
+      <div class="panel-tab-bar">
+        <button class="panel-tab active" id="tab-info">Plant Info</button>
+        <button class="panel-tab" id="tab-harvest">🌾 Harvest</button>
+      </div>
+      <div id="info-content">
+        <p class="info-empty">Select a plant from the library to see details, then click in a bed to place it.</p>
+      </div>
+      <div id="harvest-content" class="hidden"></div>
+
+      <div id="legend">
+        <h4>How to place</h4>
+        <div class="legend-item" style="flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:8px">
+          <span>1. Select plant in library</span>
+          <span>2. <strong>Click</strong> to place one (snaps to grid)</span>
+          <span>3. <strong>Drag</strong> to auto-fill an area</span>
+        </div>
+        <h4 style="margin-top:8px">Shortcuts</h4>
+        <div class="legend-item"><code style="font-size:10px;background:var(--surface2);padding:1px 5px;border-radius:4px;">P</code> &nbsp;Place mode</div>
+        <div class="legend-item"><code style="font-size:10px;background:var(--surface2);padding:1px 5px;border-radius:4px;">E</code> &nbsp;Erase mode</div>
+        <div class="legend-item"><code style="font-size:10px;background:var(--surface2);padding:1px 5px;border-radius:4px;">S</code> &nbsp;Select mode</div>
+        <div class="legend-item"><code style="font-size:10px;background:var(--surface2);padding:1px 5px;border-radius:4px;">Del</code> Delete selected</div>
+        <div class="legend-item"><code style="font-size:10px;background:var(--surface2);padding:1px 5px;border-radius:4px;">Esc</code> Clear selection</div>
+        <div class="legend-item" style="margin-top:6px">Right-click plant → remove</div>
+        <div class="legend-item">Drag in Select mode → box select</div>
+        <div class="legend-item" style="margin-top:6px"><span style="width:10px;height:10px;border-radius:2px;border:1px solid rgba(239,68,68,.6);background:rgba(239,68,68,.28);flex-shrink:0"></span>Out-of-bounds plant</div>
+      </div>
+    </aside>
+
+  </div><!-- /main -->
+
+</div><!-- /app -->
+
+<!-- Context menu -->
+<div id="ctx-menu"></div>
+
+<!-- Selection action bar -->
+<div id="sel-bar" class="hidden">
+  <span id="sel-count">0 plants selected</span>
+  <button class="sel-btn danger" id="sel-delete-btn">🗑️ Delete selected</button>
+  <button class="sel-btn" id="sel-clear-btn">✕ Clear</button>
+</div>
+
+<!-- Timeline bar -->
+<div id="timeline-bar">
+  <span class="tl-label">🕐 Timeline</span>
+  <input type="range" id="tl-range" min="0" max="730" value="0" step="1" />
+  <span id="tl-date-display">All time</span>
+  <button class="tl-reset-btn" id="tl-reset">Reset</button>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script src="plants.js?v=6"></script>
+<script src="app.js?v=6"></script>
+</body>
+</html>
